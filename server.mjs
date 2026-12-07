@@ -48,4 +48,4 @@ const server = createServer(async (incoming, outgoing) => {
   }
 });
 
-server.listen(port, '0.0.0.0', () => console.log(`곁들임 개발 서버가 포트 ${port}에서 실행 중입니다.`));
+server.listen(port, '0.0.0.0', () => console.log(`건강한 편의점 개발 서버가 포트 ${port}에서 실행 중입니다.`));
