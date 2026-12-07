@@ -34,10 +34,8 @@ npm run cf:check
 npm run cf:dev
 ```
 
-`wrangler.jsonc`의 기본 DB ID는 로컬 검증용입니다. 공개 배포에는 Workers Free 계정과 실제 D1 ID가 필요합니다. Wrangler가 사용할 계정 ID와 API 토큰은 환경 설정 또는 로컬의 안전한 비밀 관리 방식으로 주입합니다.
+공개 배포는 Workers Free 계정의 `gyeotdeulim` D1 데이터베이스를 사용합니다. `wrangler.jsonc`에 연결된 DB ID를 확인합니다. 다른 Cloudflare 계정에 배포한다면 해당 계정에서 D1을 생성한 뒤 DB ID를 바꿉니다. Wrangler가 사용할 계정 ID와 API 토큰은 환경 설정 또는 로컬의 안전한 비밀 관리 방식으로 주입합니다.
 
-1. Workers Free 계정에서 `npx wrangler d1 create gyeotdeulim`으로 D1 데이터베이스를 만듭니다.
-2. 출력의 `database_id`를 Wrangler 설정에 반영합니다.
-3. `npx wrangler d1 migrations apply gyeotdeulim --remote`로 스키마를 적용합니다.
-4. 최종 배포 시 `main`으로 반영하고 `npx wrangler deploy`를 실행합니다.
-5. 발급된 HTTPS 주소를 휴대폰 브라우저에서 열고 가상 구매·수령, 실사진 추론, 다른 브라우저에서의 광장 조회를 확인합니다.
+1. `npx wrangler d1 migrations apply gyeotdeulim --remote`로 스키마를 적용합니다.
+2. 최종 배포 시 `main`으로 반영하고 `npx wrangler deploy`를 실행합니다.
+3. 발급된 HTTPS 주소를 휴대폰 브라우저에서 열고 가상 구매·수령, 실사진 추론, 다른 브라우저에서의 광장 조회를 확인합니다.
