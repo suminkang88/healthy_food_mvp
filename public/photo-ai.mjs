@@ -1,5 +1,6 @@
-const library = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
-const model = 'Xenova/vit-base-food101';
+const library = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1';
+const model = 'juan1211/pratos-convnext-tiny-food101';
+const revision = '2f29e0eab1496f94cff2c54d1841cdce23dd23cb';
 let classifier;
 
 const knownFoods = {
@@ -37,7 +38,7 @@ export async function classifyPhoto(url) {
     classifier = import(library).then(({ env, pipeline }) => {
       env.allowLocalModels = false;
       env.backends.onnx.wasm.numThreads = 1;
-      return pipeline('image-classification', model, { device: 'wasm', dtype: 'q8' });
+      return pipeline('image-classification', model, { device: 'wasm', dtype: 'q8', revision });
     }).catch((error) => {
       classifier = null;
       throw error;
