@@ -1,11 +1,16 @@
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { types } from './web.mjs';
 import { api } from './api.mjs';
+import { localDatabase } from './database.mjs';
 
 const port = Number(process.env.PORT || 3000);
 const root = new URL('./public/', import.meta.url);
+
+const dataPath = new URL('./.data/', import.meta.url);
+await mkdir(dataPath, { recursive: true });
+const db = localDatabase(process.env.SQLITE_PATH || new URL('gyeotdeulim.sqlite', dataPath));
 
 const server = createServer(async (incoming, outgoing) => {
   try {
@@ -17,7 +22,7 @@ const server = createServer(async (incoming, outgoing) => {
         headers: incoming.headers,
         ...(hasBody && { body: Readable.toWeb(incoming), duplex: 'half' }),
       });
-      const response = await api(request);
+      const response = await api(request, db);
       outgoing.writeHead(response.status, Object.fromEntries(response.headers));
       if (response.body) Readable.fromWeb(response.body).pipe(outgoing);
       else outgoing.end();

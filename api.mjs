@@ -1,31 +1,14 @@
 import { settings, stores, storeCatalog } from './data/catalog.mjs';
 import { checkOrder, recommendations } from './data/order.mjs';
 
-export async function readJson(request, maxBytes = 16000) {
-  const reader = request.body?.getReader();
-  if (!reader) throw new Error('Request body is required');
-  const decoder = new TextDecoder();
-  let body = '';
-  let total = 0;
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > maxBytes) {
-      await reader.cancel();
-      throw new Error('Request body is too large');
-    }
-    body += decoder.decode(value, { stream: true });
-  }
-  return JSON.parse(body + decoder.decode());
-}
+import { json, readJson } from './http.mjs';
+import { communityApi, uuid } from './community-api.mjs';
 
-export function json(body, status = 200) {
-  return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
-}
-
-export async function api(request) {
+export async function api(request, db) {
   const { pathname } = new URL(request.url);
+  if (pathname === '/api/community' || pathname.startsWith('/api/community/')) {
+    return communityApi(request, db, pathname);
+  }
   if (request.method === 'GET' && pathname === '/api/catalog') {
     return json({ stores, settings });
   }
@@ -47,6 +30,14 @@ export async function api(request) {
     if (!Number.isFinite(input?.expected?.extra)) return json({ error: '주문 금액을 확인해 주세요.' }, 400);
     const order = checkOrder(input);
     if (order.error) return json(order, 409);
+    if (input.coupon) {
+      if (typeof input.coupon.id !== 'string' || !uuid.test(input.coupon.id)) {
+        return json({ error: '쿠폰 번호를 확인해 주세요.' }, 400);
+      }
+      const result = await db.prepare('INSERT INTO used_coupons (id, expires_at) VALUES (?, ?) ON CONFLICT DO NOTHING')
+        .bind(input.coupon.id, input.coupon.expiresAt).run();
+      if (!result.meta.changes) return json({ error: '이미 사용한 쿠폰이에요.' }, 409);
+    }
     return json({ ...order, id: crypto.randomUUID(), orderedAt: Date.now() }, 201);
   }
   return json({ error: '이 경로를 찾을 수 없어요.' }, 404);
