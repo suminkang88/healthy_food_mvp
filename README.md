@@ -36,6 +36,8 @@ npm run cf:dev
 
 공개 배포는 Workers Free 계정의 `gyeotdeulim` D1 데이터베이스를 사용합니다. `wrangler.jsonc`에 연결된 DB ID를 확인합니다. 다른 Cloudflare 계정에 배포한다면 해당 계정에서 D1을 생성한 뒤 DB ID를 바꿉니다. Wrangler가 사용할 계정 ID와 API 토큰은 환경 설정 또는 로컬의 안전한 비밀 관리 방식으로 주입합니다.
 
+기본 공개 주소는 [healthy-store.suminkang2004.workers.dev](https://healthy-store.suminkang2004.workers.dev)입니다. [기존 주소](https://gyeotdeulim-mvp.suminkang2004.workers.dev)도 같은 D1을 사용합니다. 브라우저의 개인 기록은 각 주소에 저장됩니다. 기존 주소에도 앱 변경을 배포하려면 `npx wrangler deploy --name gyeotdeulim-mvp`를 실행합니다.
+
 1. `npx wrangler d1 migrations apply gyeotdeulim --remote`로 스키마를 적용합니다.
 2. 최종 배포 시 `main`으로 반영하고 `npx wrangler deploy`를 실행합니다.
 3. 발급된 HTTPS 주소를 휴대폰 브라우저에서 열고 가상 구매·수령, 실사진 추론, 다른 브라우저에서의 광장 조회를 확인합니다.
